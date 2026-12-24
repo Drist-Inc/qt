@@ -11,3 +11,10 @@ build-*/
 init-repository.opt
 init-repository.opt.in
 config.tl.opt
+
+# Driscord Qt kit builder
+.cache/
+.tmp/
+__pycache__/
+*.py[cod]
+*.part

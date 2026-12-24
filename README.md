@@ -1,127 +1,42 @@
-HOW TO BUILD Qt 6
-=================
+# Drist-Inc/qt
 
+Full-source Qt 6.11.3 fork and 4-platform binary kit producer for `Drist-Inc/driscord-client` (`linux`, `windows`, `mac`, `android`).
 
-Synopsis
-========
+## Included Modules
 
-System requirements
--------------------
+Full upstream sources live directly at the repository root and are maintained via regular git commits:
 
-* C++ compiler supporting the C++17 standard
-* CMake
-* Ninja
-* Python 3
+- `qtbase/`
+- `qtshadertools/`
+- `qtsvg/`
+- `qtdeclarative/`
+- `qtwebsockets/`
+- `qtmultimedia/` (with FFmpeg 7.1.5 backend)
+- `qtwayland/` (Linux only)
 
-For more details, see also https://doc.qt.io/qt-6/build-sources.html
+## Build and Release Layout
 
-Linux, Mac:
------------
+- `qt-deps.json`: Pinned external build dependencies (FFmpeg 7.1.5 headers and runtimes, `rcodesign`, and matching WebRTC compiler builtins).
+- `toolchain/`: Self-contained CMake cross-compilation toolchains and Linux GLIBC 2.2.5 `hypot`/`hypotf` compatibility shim.
+- `scripts/build_qt_kit.py`: Builds all modules directly from the checked-out repository tree and packs `qt-kit/`.
+- `scripts/publish_qt_kit.py`: Verifies the built Release kit tarball and publishes it to an OCI registry when `--registry` or `DRISCORD_QT_KIT_REGISTRY` is configured.
+- `scripts/tests/test_qt_kit.py`: Unit tests for source tree, dependency pins, kit verification, and build helpers.
 
-```
-cd <path>/<source_package>
-./configure -prefix $PWD/qtbase
-cmake --build .
-```
+## Building Locally
 
-Windows:
---------
+Build the Linux host kit first:
 
-1. Open a command prompt.
-2. Ensure that the following tools can be found in the path:
- * Supported compiler (Visual Studio 2022 or later, or MinGW-builds gcc 13.1 or later)
- * Python 3 ([https://www.python.org/downloads/windows/] or from Microsoft Store)
-
-```
-cd <path>\<source_package>
-configure -prefix %CD%\qtbase
-cmake --build .
+```sh
+python3 scripts/build_qt_kit.py \
+  --target linux \
+  --output-dir build/qt-kit-linux \
+  --tarball build/qt-kit-linux.tar.gz
 ```
 
-More details follow.
+Cross-target builds (`windows`, `mac`, `android`) require `--host-kit build/qt-kit-linux` plus the corresponding platform sysroot/SDK environment variables (`DRISCORD_MSVC_SYSROOT`, `DRISCORD_MACOS_SDK`, or `ANDROID_NDK_ROOT` / `ANDROID_SDK_ROOT` / `DRISCORD_ANDROID_OPENSSL_ROOT`).
 
+Run unit tests:
 
-Build!
-======
-
-Qt is built with CMake, and a typical
-`configure && cmake --build .` build process is used.
-
-If Ninja is installed, it is automatically chosen as CMake generator.
-
-Some relevant configure options (see configure -help):
-
-* `-release` Compile and link Qt with debugging turned off.
-* `-debug` Compile and link Qt with debugging turned on.
-
-Example for a release build:
-
+```sh
+python3 -m unittest discover -s scripts/tests
 ```
-./configure -prefix $PWD/qtbase
-cmake --build .
-```
-
-Example for a developer build:
-(enables more autotests, builds debug version of libraries, ...)
-
-```
-./configure -developer-build
-cmake --build .
-```
-
- See output of `./configure -help` for documentation on various options to
- configure.
-
- The above examples will build whatever Qt modules have been enabled
- by default in the build system.
-
- It is possible to build selected repositories with their dependencies by doing
- a `ninja <repo-name>/all`.  For example, to build only qtdeclarative,
- and the modules it depends on:
-
-```
-./configure
-ninja qtdeclarative/all
-```
-
-This can save a lot of time if you are only interested in a subset of Qt.
-
-
-Hints
-=====
-
-The submodule repository `qtrepotools` contains useful scripts for
-developers and release engineers. Consider adding qtrepotools/bin
-to your `PATH` environment variable to access them.
-
-
-Building Qt from git
-====================
-
-See http://wiki.qt.io/Building_Qt_6_from_Git and [README.git](README.git)
-for more information.
-See http://wiki.qt.io/Qt_6 for the reference platforms.
-
-
-Documentation
-=============
-
-After configuring and compiling Qt, building the documentation is possible by running
-
-```
-cmake --build . --target docs
-```
-
-After having built the documentation, you need to install it with the following
-command:
-
-```
-cmake --build . --target install_docs
-```
-
-The documentation is installed in the path specified with the
-configure argument `-docdir`.
-
-Information about Qt's documentation is located in qtbase/doc/README
-
-Note: Building the documentation is only tested on desktop platforms.

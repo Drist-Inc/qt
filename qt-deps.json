@@ -1,0 +1,52 @@
+{
+  "version": "6.11.3",
+  "modules": [
+    "qtbase",
+    "qtshadertools",
+    "qtsvg",
+    "qtdeclarative",
+    "qtwebsockets",
+    "qtmultimedia",
+    "qtwayland"
+  ],
+  "ffmpeg": {
+    "version": "7.1.5",
+    "sha256": "de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f",
+    "targets": {
+      "linux": {
+        "url": "https://mirrors.ocf.berkeley.edu/qt/online/qtsdkrepository/linux_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.addons.qtmultimedia.linux_gcc_64/6.11.3-0-202610220312qtmultimedia-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+        "sha256": "e2186e997704b4e5e6b7a8250818a198deb45c030a385a28fd64d43de682e5c4"
+      },
+      "windows": {
+        "url": "https://mirrors.ocf.berkeley.edu/qt/online/qtsdkrepository/windows_x86/desktop/qt6_6113/qt6_6113_msvc2022_64/qt.qt6.6113.addons.qtmultimedia.win64_msvc2022_64/6.11.3-0-202610220312qtmultimedia-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+        "sha256": "344fb1b0185ab810cfc247dabd1470d14e23999e6861f3a7e62d217fa6ec5fc5"
+      },
+      "mac": {
+        "url": "https://mirrors.ocf.berkeley.edu/qt/online/qtsdkrepository/mac_x64/desktop/qt6_6113/qt6_6113/qt.qt6.6113.addons.qtmultimedia.clang_64/6.11.3-0-202610220312qtmultimedia-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64.7z",
+        "sha256": "b8827ffa4ceaf86352e672ea3ae7d5e78f787f4da5ab68f33488611d7b7033d1"
+      },
+      "android": {
+        "url": "https://mirrors.ocf.berkeley.edu/qt/online/qtsdkrepository/all_os/android/qt6_6113/qt6_6113_arm64_v8a/qt.qt6.6113.addons.qtmultimedia.android_arm64_v8a/6.11.3-0-202610220312qtmultimedia-MacOS-MacOS_14-Clang-Android-Android_ANY-ARM64.7z",
+        "sha256": "bbedf7792261ef5a8ecf9dc389ee3c5dc69d84ec9e5603ad3e9bd8715b6f31e5"
+      }
+    }
+  },
+  "rcodesign": {
+    "url": "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz",
+    "sha256": "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002"
+  },
+  "webrtc_builtins": {
+    "repository": "Drist-Inc/webrtc",
+    "release": "v160-driscord.10",
+    "windows": {
+      "sdk_sha256": "592298ea3dc62c5520453c5b9e7f88fb1ac00192d0042279f4210ae52190fc8c",
+      "builtins_sha256": "5466f692b3dbf40e0f37462e6a5818dc18d6340efbefa44f213337211c6c8ff2",
+      "sdk_relpath": "src/out/driscord-release-win/obj/clang_rt.builtins-x86_64.lib"
+    },
+    "mac": {
+      "sdk_sha256": "7c25edcbf64c7ba70f76d8d5f7b40869b54289084a2992207f9bb4c805ea759d",
+      "builtins_sha256": "6060485df30f9f124a74f8a96dd8ed8a3bf9bfa050c8c908cc8dce3c854681c1",
+      "sdk_relpath": "src/out/driscord-release-mac/obj/libclang_rt.osx.a"
+    }
+  }
+}
