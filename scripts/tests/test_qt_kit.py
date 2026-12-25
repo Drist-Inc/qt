@@ -142,6 +142,35 @@ class QtForkTests(unittest.TestCase):
             self.assertTrue(qt_build.clear_stale_cmake_build(b, expected_source=src2, expected_prefix=pfx1, expected_host=host1))
             self.assertFalse(b.exists())
 
+    def test_build_prunes_module_build_dirs_by_default(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            prefix = root / "install"
+            work = root / "work"
+            deps_cache = root / "deps"
+            seen_dirs = []
+
+            def fake_run(*cmd, cwd=None, env=None):
+                if cmd[:2] == ("cmake", "-S"):
+                    bdir = Path(cmd[4])
+                    bdir.mkdir(parents=True, exist_ok=True)
+                    (bdir / "build.ninja").write_text("rule cc\n", encoding="utf-8")
+                    seen_dirs.append(bdir)
+                return ""
+
+            with (
+                patch.object(qt_build, "MODULES", ["qtbase", "qtsvg"]),
+                patch.object(qt_build, "platform_options", return_value=[]),
+                patch.object(qt_build, "run", side_effect=fake_run),
+                patch.object(qt_build, "verify_commands"),
+                patch.object(qt_build, "install_icu"),
+                patch.object(qt_build.shutil, "which", return_value="/usr/bin/ccache"),
+            ):
+                qt_build.build("linux", prefix, work, deps_cache, revision="a" * 40)
+            self.assertEqual([d.name for d in seen_dirs], ["qtbase", "qtsvg"])
+            for d in seen_dirs:
+                self.assertFalse(d.exists(), f"module build dir should be pruned after install: {d}")
+
     @unittest.skipUnless(
         sys.platform == "linux"
         and os.uname().machine == "x86_64"

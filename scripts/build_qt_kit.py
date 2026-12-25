@@ -475,7 +475,16 @@ def resolve_revision(explicit: str) -> str:
     return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
 
 
-def build(target: str, prefix: Path, work: Path, deps_cache: Path, host: Path | None = None, revision: str = "") -> dict:
+def build(
+    target: str,
+    prefix: Path,
+    work: Path,
+    deps_cache: Path,
+    host: Path | None = None,
+    revision: str = "",
+    *,
+    keep_build_dirs: bool = False,
+) -> dict:
     if not shutil.which("ccache"):
         raise RuntimeError("Building Qt requires ccache")
     try:
@@ -533,6 +542,11 @@ def build(target: str, prefix: Path, work: Path, deps_cache: Path, host: Path | 
         run("cmake", "--install", build_dir)
         if target == "linux" and module == "qtbase":
             install_icu(prefix, build_dir)
+        if not keep_build_dirs:
+            shutil.rmtree(build_dir, ignore_errors=True)
+            if module == "qtmultimedia":
+                shutil.rmtree(work / "ffmpeg", ignore_errors=True)
+                shutil.rmtree(work / "ffmpeg-runtime", ignore_errors=True)
     if target == "mac":
         seal_macos(prefix, deps_cache)
 
@@ -566,12 +580,22 @@ def main() -> None:
     parser.add_argument("--host-kit", type=Path, default=None)
     parser.add_argument("--host-kit-rev", default="")
     parser.add_argument("--revision", default="")
+    parser.add_argument(
+        "--keep-build-dirs",
+        action="store_true",
+        help="Retain per-module build directories instead of deleting each module after cmake --install",
+    )
     args = parser.parse_args()
 
     default_cache_root = Path(os.environ.get("DRISCORD_QT_KIT_CACHE", ROOT / ".cache/qt-kit")).resolve()
     deps_cache = (args.deps_cache or (default_cache_root / "source" / VERSION)).resolve()
     kit_cache = (args.kit_cache or default_cache_root).resolve()
-    work_dir = (args.work_dir or (kit_cache / f".build-fork-{args.target}")).resolve()
+    ephemeral_work = args.work_dir is None
+    work_dir = (
+        args.work_dir.resolve()
+        if args.work_dir is not None
+        else Path(tempfile.mkdtemp(prefix=f"qt-build-{args.target}-")).resolve()
+    )
     output_dir = args.output_dir.resolve()
 
     host_kit = None
@@ -583,9 +607,21 @@ def main() -> None:
         else:
             raise SystemExit("Cross-target Qt builds require --host-kit or --host-kit-rev")
 
-    manifest = build(args.target, output_dir, work_dir, deps_cache, host=host_kit, revision=args.revision)
-    if args.tarball:
-        pack_tarball(output_dir, args.tarball.resolve())
+    try:
+        manifest = build(
+            args.target,
+            output_dir,
+            work_dir,
+            deps_cache,
+            host=host_kit,
+            revision=args.revision,
+            keep_build_dirs=args.keep_build_dirs,
+        )
+        if args.tarball:
+            pack_tarball(output_dir, args.tarball.resolve())
+    finally:
+        if ephemeral_work and not args.keep_build_dirs:
+            shutil.rmtree(work_dir, ignore_errors=True)
     print(json.dumps(manifest, indent=2))
 
 
