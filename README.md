@@ -1,26 +1,35 @@
 # Drist-Inc/qt
 
-Full-source Qt 6.11.3 fork and 4-platform binary kit producer for `Drist-Inc/driscord-client` (`linux`, `windows`, `mac`, `android`).
+Qt 6.11.3 super-repository (forked from `qt/qt5`) and 4-platform binary kit producer for `Drist-Inc/driscord-client` (`linux`, `windows`, `mac`, `android`).
 
-## Included Modules
+## Included Modules (Git Submodules)
 
-Full upstream sources live directly at the repository root and are maintained via regular git commits:
+Patched Driscord forks (relative URLs in `.gitmodules`):
 
-- `qtbase/`
+- `qtbase/` (`../qtbase.git`)
+- `qtdeclarative/` (`../qtdeclarative.git`)
+
+Unmodified upstream Qt 6.11.3 modules (`https://github.com/qt/<module>.git`):
+
 - `qtshadertools/`
 - `qtsvg/`
-- `qtdeclarative/`
 - `qtwebsockets/`
 - `qtmultimedia/` (with FFmpeg 7.1.5 backend)
 - `qtwayland/` (Linux only)
+
+Initialize only the 7 required modules:
+
+```sh
+git submodule update --init qtbase qtshadertools qtsvg qtdeclarative qtwebsockets qtmultimedia qtwayland
+```
 
 ## Build and Release Layout
 
 - `qt-deps.json`: Pinned external build dependencies (FFmpeg 7.1.5 headers and runtimes, `rcodesign`, and matching WebRTC compiler builtins).
 - `toolchain/`: Self-contained CMake cross-compilation toolchains and Linux GLIBC 2.2.5 `hypot`/`hypotf` compatibility shim.
-- `scripts/build_qt_kit.py`: Builds all modules directly from the checked-out repository tree and packs `qt-kit/`.
+- `scripts/build_qt_kit.py`: Builds all 7 modules directly from the checked-out submodule tree and packs `qt-kit/`.
 - `scripts/publish_qt_kit.py`: Verifies the built Release kit tarball and publishes it to an OCI registry when `--registry` or `DRISCORD_QT_KIT_REGISTRY` is configured.
-- `scripts/tests/test_qt_kit.py`: Unit tests for source tree, dependency pins, kit verification, and build helpers.
+- `scripts/tests/test_qt_kit.py`: Unit tests for submodule wiring, dependency pins, kit verification, and build helpers.
 
 ## Building Locally
 

@@ -56,8 +56,12 @@ def _make_fake_kit(
 
 class QtForkTests(unittest.TestCase):
     def test_all_qt_source_modules_are_checked_in(self):
+        gitmodules = (ROOT / ".gitmodules").read_text(encoding="utf-8")
         for module in qt_build.MODULES:
-            self.assertTrue((ROOT / module / "CMakeLists.txt").is_file(), f"Missing {module}/CMakeLists.txt")
+            self.assertIn(f'[submodule "{module}"]', gitmodules, f"Missing submodule {module} in .gitmodules")
+            mod_dir = ROOT / module
+            if mod_dir.is_dir() and any(mod_dir.iterdir()):
+                self.assertTrue((mod_dir / "CMakeLists.txt").is_file(), f"Missing {module}/CMakeLists.txt")
 
     def test_qt_deps_schema_and_hashes(self):
         deps = json.loads((ROOT / "qt-deps.json").read_text(encoding="utf-8"))
@@ -158,7 +162,13 @@ class QtForkTests(unittest.TestCase):
                     seen_dirs.append(bdir)
                 return ""
 
+            fake_root = root / "src"
+            for mod in ("qtbase", "qtsvg"):
+                (fake_root / mod).mkdir(parents=True, exist_ok=True)
+                (fake_root / mod / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.21)\n", encoding="utf-8")
+
             with (
+                patch.object(qt_build, "ROOT", fake_root),
                 patch.object(qt_build, "MODULES", ["qtbase", "qtsvg"]),
                 patch.object(qt_build, "platform_options", return_value=[]),
                 patch.object(qt_build, "run", side_effect=fake_run),

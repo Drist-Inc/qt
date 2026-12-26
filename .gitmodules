@@ -1,12 +1,12 @@
 [submodule "qtbase"]
 	path = qtbase
 	url = ../qtbase.git
-	branch = 6.11.3
+	branch = main
 	status = essential
 [submodule "qtsvg"]
 	depends = qtbase
 	path = qtsvg
-	url = ../qtsvg.git
+	url = https://github.com/qt/qtsvg.git
 	branch = 6.11.3
 	status = addon
 [submodule "qtdeclarative"]
@@ -14,7 +14,7 @@
 	recommends = qtimageformats qtshadertools qtsvg qtlanguageserver
 	path = qtdeclarative
 	url = ../qtdeclarative.git
-	branch = 6.11.3
+	branch = main
 	status = essential
 [submodule "qtactiveqt"]
 	depends = qtbase
@@ -26,7 +26,7 @@
 	depends = qtbase qtshadertools
 	recommends = qtdeclarative qtquick3d
 	path = qtmultimedia
-	url = ../qtmultimedia.git
+	url = https://github.com/qt/qtmultimedia.git
 	branch = 6.11.3
 	status = addon
 [submodule "qttools"]
@@ -96,7 +96,7 @@
 	depends = qtbase
 	recommends = qtdeclarative
 	path = qtwayland
-	url = ../qtwayland.git
+	url = https://github.com/qt/qtwayland.git
 	branch = 6.11.3
 	status = addon
 [submodule "qt3d"]
@@ -129,7 +129,7 @@
 	depends = qtbase
 	recommends = qtdeclarative
 	path = qtwebsockets
-	url = ../qtwebsockets.git
+	url = https://github.com/qt/qtwebsockets.git
 	branch = 6.11.3
 	status = addon
 [submodule "qtwebchannel"]
@@ -223,7 +223,7 @@
 [submodule "qtshadertools"]
 	depends = qtbase
 	path = qtshadertools
-	url = ../qtshadertools.git
+	url = https://github.com/qt/qtshadertools.git
 	branch = 6.11.3
 	status = addon
 [submodule "qt5compat"]
